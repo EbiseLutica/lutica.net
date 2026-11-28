@@ -2,6 +2,13 @@
 import Layout from '../layouts/Layout.astro';
 import { Icon } from 'astro-icon/components';
 import lutica from '../assets/lutica_chibi.png';
+import { format, subMonths } from 'date-fns';
+import { getListedPosts } from '../scripts/blog-posts';
+
+const NEWS_TAG = 'お知らせ';
+const newsSince = subMonths(new Date(), 6);
+const news = (await getListedPosts())
+	.filter(p => p.data.tags.includes(NEWS_TAG) && p.data.date >= newsSince);
 ---
 
 <Layout>
@@ -30,6 +37,20 @@ import lutica from '../assets/lutica_chibi.png';
 		</div>
 		
 		<div class="top-menu">
+			{news.length > 0 && (
+				<section class="lu-card lu-p-4 menu-item news">
+					<h2 class="title">お知らせ</h2>
+					<ul>
+						{news.map(p => (
+							<li>
+								<time class="lu-text-dimmed lu-text-small" datetime={p.data.date.toISOString()}>{format(p.data.date, 'yyyy/MM/dd')}</time>
+								<a href={`/blog/${p.slug}`}>{p.data.title}</a>
+							</li>
+						))}
+					</ul>
+					<a class="more lu-text-small" href={`/blog/tags/${encodeURIComponent(NEWS_TAG)}`}>すべてのお知らせ</a>
+				</section>
+			)}
 			<a href="/about" class="lu-card lu-card--link lu-p-4 menu-item">
 				<h2 class="title">About</h2>
 				<p>もっとくわしい　自己紹介</p>
@@ -166,6 +187,24 @@ $page-max-width: 500px;
 			p {
 				margin: var(--space-2) 0 0 var(--space-2);
 				font-size: var(--text-ui);
+			}
+
+			ul {
+				margin: var(--space-3) 0 0 var(--space-2);
+				padding-left: var(--space-6);
+			}
+
+			li + li {
+				margin-top: var(--space-2);
+			}
+
+			time {
+				margin-right: var(--space-2);
+			}
+
+			.more {
+				display: block;
+				margin: var(--space-3) 0 0 var(--space-2);
 			}
 
 			aside {

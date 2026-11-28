@@ -2,8 +2,10 @@
 title: 1stアルバム【エビノオト vol.1 「御伽」】をリリースしました！
 description: わたしの初めてのアルバム】エビノオト vol.1 「御伽」】を11/29にリリースしました！収録曲の紹介などをしています。
 date: 2026-11-29
-visibility: private
-tags: []
+visibility: public
+tags:
+  - お知らせ
+  - 音楽
 ---
 
 おはこんばんちはっす　るちーかです！

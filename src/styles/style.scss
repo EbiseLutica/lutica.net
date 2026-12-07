@@ -24,7 +24,8 @@ figure {
 	border: 2px dashed var(--brand);
 	padding: var(--space-4) var(--space-6);
 
-	.item img {
+	.item img,
+	&.item svg {
 		cursor: zoom-in;
 	}
 

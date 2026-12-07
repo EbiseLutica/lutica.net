@@ -76,6 +76,40 @@ const themeColor = '#651622';
 		pswpModule: PhotoSwipe,
 	});
 
+	/**
+	 * `.item` の中にインライン SVG があれば、その場のテーマの色で画像化してライトボックスに渡す。
+	 * 画像として開くと CSS 変数が効かないため、変数を計算済みの値に置き換え、背景も敷く。
+	 */
+	lightbox.addFilter('domItemData', (itemData, element) => {
+		const svg = element.querySelector('svg');
+		if (!svg || itemData.src) return itemData;
+
+		const style = getComputedStyle(svg);
+		const clone = svg.cloneNode(true) as SVGSVGElement;
+		const { x, y, width, height } = svg.viewBox.baseVal;
+		const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+		bg.setAttribute('x', String(x));
+		bg.setAttribute('y', String(y));
+		bg.setAttribute('width', String(width));
+		bg.setAttribute('height', String(height));
+		bg.setAttribute('fill', 'var(--background)');
+		clone.insertBefore(bg, clone.firstChild);
+		clone.setAttribute('width', String(width));
+		clone.setAttribute('height', String(height));
+
+		const source = new XMLSerializer()
+			.serializeToString(clone)
+			.replace(/var\((--[\w-]+)\)/g, (_, name) => style.getPropertyValue(name).trim().replaceAll('"', "'"));
+
+		const scale = 3;
+		return {
+			...itemData,
+			src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(source)}`,
+			width: width * scale,
+			height: height * scale,
+		};
+	});
+
 	lightbox.init();
 </script>
 

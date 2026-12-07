@@ -35,7 +35,7 @@ figure {
 }
 
 small {
-	opacity: 0.5;
+	color: var(--dimmed);
 }
 
 details {
@@ -92,4 +92,8 @@ details {
 		outline: 2px solid var(--primary);
 		outline-offset: 2px;
 	}
+}
+
+:where(.lu-prose) p:not(:first-child) {
+    margin: 1.2em 0 0 0;
 }

@@ -2,11 +2,12 @@
 import Content from '../components/Content.astro';
 import SnsShare from '../components/SnsShare.astro';
 import BlogTags from '../components/domains/blog/BlogTags.astro';
+import TableOfContents from '../components/domains/blog/TableOfContents.astro';
 import Layout from '../layouts/Layout.astro';
 import { Icon } from 'astro-icon/components';
 import { format } from 'date-fns';
 
-const { frontmatter } = Astro.props;
+const { frontmatter, headings = [] } = Astro.props;
 
 const dateString = isNaN((frontmatter.date as Date).getTime()) ? '不明' : format(frontmatter.date as Date, 'yyyy/MM/dd');
 const isoString = isNaN((frontmatter.date as Date).getTime()) ? '' : (frontmatter.date as Date).toISOString();
@@ -24,6 +25,7 @@ const shareTitle = `${frontmatter.title} - るちーかの長いノート`;
                 </aside>
                 <BlogTags tags={frontmatter.tags} link />
             </header>
+            <TableOfContents headings={headings} />
             <article class="lu-card lu-card--article lu-prose">
                 <slot />
             </article>

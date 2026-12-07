@@ -1,0 +1,52 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+/**
+ * 記事の見出しから目次を生成するコンポーネント。
+ * minDepth〜maxDepth の見出しを対象に、階層構造のリストを描画する。
+ */
+type TocItem = MarkdownHeading & { children: TocItem[] };
+
+type Props = {
+    headings: MarkdownHeading[];
+    minDepth?: number;
+    maxDepth?: number;
+    /** 再帰描画用。外から渡す必要はない */
+    items?: TocItem[];
+};
+
+const { headings, minDepth = 2, maxDepth = 3, items } = Astro.props;
+
+/** 平坦な見出し配列を depth に基づいてツリーに組み立てる */
+function buildTree(headings: MarkdownHeading[]): TocItem[] {
+    const root: TocItem[] = [];
+    const stack: TocItem[] = [];
+    for (const heading of headings.filter(h => h.depth >= minDepth && h.depth <= maxDepth)) {
+        const item: TocItem = { ...heading, children: [] };
+        while (stack.length > 0 && stack[stack.length - 1].depth >= item.depth) {
+            stack.pop();
+        }
+        (stack.length > 0 ? stack[stack.length - 1].children : root).push(item);
+        stack.push(item);
+    }
+    return root;
+}
+
+const isRoot = items === undefined;
+const tree = items ?? buildTree(headings);
+---
+
+{tree.length > 0 && (isRoot ? (
+    <nav class="toc" aria-label="目次">
+        <Astro.self headings={[]} items={tree} />
+    </nav>
+) : (
+    <ol>
+        {tree.map(item => (
+            <li>
+                <a href={`#${item.slug}`}>{item.text}</a>
+                {item.children.length > 0 && <Astro.self headings={[]} items={item.children} />}
+            </li>
+        ))}
+    </ol>
+))}

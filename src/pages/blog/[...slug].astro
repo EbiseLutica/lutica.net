@@ -17,9 +17,9 @@ type Props = {
 };
 
 const { post } = Astro.props as Props;
-const { Content } = await post.render();
+const { Content, headings } = await post.render();
 ---
 
-<Blog frontmatter={post.data}>
+<Blog frontmatter={post.data} headings={headings}>
     <Content />
 </Blog>

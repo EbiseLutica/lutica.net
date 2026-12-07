@@ -1,0 +1,32 @@
+---
+import type { TocItem } from '../../../scripts/toc';
+import TableOfContents from './TableOfContents.astro';
+
+/**
+ * サイドバーに置く目次カード。
+ */
+type Props = {
+    items: TocItem[];
+};
+
+const { items } = Astro.props;
+---
+
+<nav class="toc-card lu-card" aria-labelledby="toc-card-title">
+    <p id="toc-card-title" class="title">目次</p>
+    <TableOfContents items={items} />
+</nav>
+
+<style lang="scss">
+    .toc-card {
+        padding: var(--space-4) var(--space-2);
+    }
+
+    .title {
+        margin: 0 0 var(--space-1);
+        padding: 0 var(--space-3);
+        color: var(--dimmed);
+        font-size: var(--text-small);
+        font-weight: bold;
+    }
+</style>

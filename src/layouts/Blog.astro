@@ -2,12 +2,16 @@
 import Content from '../components/Content.astro';
 import SnsShare from '../components/SnsShare.astro';
 import BlogTags from '../components/domains/blog/BlogTags.astro';
-import TableOfContents from '../components/domains/blog/TableOfContents.astro';
+import TocCard from '../components/domains/blog/TocCard.astro';
+import TocDrawer from '../components/domains/blog/TocDrawer.astro';
 import Layout from '../layouts/Layout.astro';
+import { buildToc } from '../scripts/toc';
 import { Icon } from 'astro-icon/components';
 import { format } from 'date-fns';
 
 const { frontmatter, headings = [] } = Astro.props;
+
+const toc = buildToc(headings);
 
 const dateString = isNaN((frontmatter.date as Date).getTime()) ? '不明' : format(frontmatter.date as Date, 'yyyy/MM/dd');
 const isoString = isNaN((frontmatter.date as Date).getTime()) ? '' : (frontmatter.date as Date).toISOString();
@@ -30,9 +34,14 @@ const shareTitle = `${frontmatter.title} - るちーかの長いノート`;
             </article>
             <aside class="sidebar">
                 <div class="sidebar-inner">
-                    <TableOfContents headings={headings} />
+                    {toc.length > 0 && <TocCard items={toc} />}
                 </div>
             </aside>
+            {toc.length > 0 && (
+                <div class="toc-mobile">
+                    <TocDrawer items={toc} />
+                </div>
+            )}
             <footer class="article-footer">
                 <SnsShare title={shareTitle} />
                 <a class="lu-button" href="/blog">← ブログ一覧に戻る</a>
@@ -62,7 +71,7 @@ const shareTitle = `${frontmatter.title} - るちーかの長いノート`;
             text-align: center;
         }
 
-        // スマホ用のデザインは未定のため、サイドバーはタブレット以上でのみ表示する
+        // 目次はタブレット以上ではサイドバー、スマホでは drawer で表示する
         .sidebar {
             display: none;
         }
@@ -83,6 +92,10 @@ const shareTitle = `${frontmatter.title} - るちーかの長いノート`;
             .sidebar {
                 display: block;
                 grid-area: sidebar;
+            }
+
+            .toc-mobile {
+                display: none;
             }
 
             .sidebar-inner {

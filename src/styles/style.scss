@@ -1,6 +1,9 @@
 // Lutica Design System (./lutica-ds) に無い、サイト固有のスタイルだけを置く。
 
 html {
+	// アンカーへ移動したとき、見出しが固定ナビバーに隠れないようにする
+	scroll-padding-top: calc(var(--size-navbar) + var(--space-4));
+
 	&[data-theme="light"] {
 		color-scheme: light;
 	}

@@ -1,71 +1,27 @@
 ---
-import type { MarkdownHeading } from 'astro';
+import type { TocItem } from '../../../scripts/toc';
 
 /**
- * 記事の見出しから目次を生成するコンポーネント。
- * minDepth〜maxDepth の見出しを対象に、階層構造のリストをカードに入れて描画する。
- * 対象の見出しがなければ何も描画しない。
+ * 目次のツリーを入れ子のリストとして描画するコンポーネント。
+ * ツリーは scripts/toc.ts の buildToc で作る。
  */
-type TocItem = MarkdownHeading & { children: TocItem[] };
-
 type Props = {
-    headings: MarkdownHeading[];
-    minDepth?: number;
-    maxDepth?: number;
-    /** 再帰描画用。外から渡す必要はない */
-    items?: TocItem[];
+    items: TocItem[];
 };
 
-const { headings, minDepth = 2, maxDepth = 3, items } = Astro.props;
-
-/** 平坦な見出し配列を depth に基づいてツリーに組み立てる */
-function buildTree(headings: MarkdownHeading[]): TocItem[] {
-    const root: TocItem[] = [];
-    const stack: TocItem[] = [];
-    for (const heading of headings.filter(h => h.depth >= minDepth && h.depth <= maxDepth)) {
-        const item: TocItem = { ...heading, children: [] };
-        while (stack.length > 0 && stack[stack.length - 1].depth >= item.depth) {
-            stack.pop();
-        }
-        (stack.length > 0 ? stack[stack.length - 1].children : root).push(item);
-        stack.push(item);
-    }
-    return root;
-}
-
-const isRoot = items === undefined;
-const tree = items ?? buildTree(headings);
+const { items } = Astro.props;
 ---
 
-{tree.length > 0 && (isRoot ? (
-    <nav class="toc lu-card" aria-labelledby="toc-title">
-        <p id="toc-title" class="toc-title">目次</p>
-        <Astro.self headings={[]} items={tree} />
-    </nav>
-) : (
-    <ol class="toc-list">
-        {tree.map(item => (
-            <li>
-                <a class="toc-item" href={`#${item.slug}`}>{item.text}</a>
-                {item.children.length > 0 && <Astro.self headings={[]} items={item.children} />}
-            </li>
-        ))}
-    </ol>
-))}
+<ol class="toc-list">
+    {items.map(item => (
+        <li>
+            <a class="toc-item" href={`#${item.slug}`}>{item.text}</a>
+            {item.children.length > 0 && <Astro.self items={item.children} />}
+        </li>
+    ))}
+</ol>
 
 <style lang="scss">
-    .toc {
-        padding: var(--space-4) var(--space-2);
-    }
-
-    .toc-title {
-        margin: 0 0 var(--space-1);
-        padding: 0 var(--space-3);
-        color: var(--dimmed);
-        font-size: var(--text-small);
-        font-weight: bold;
-    }
-
     .toc-list {
         margin: 0;
         padding: 0;

@@ -16,7 +16,7 @@ const shareTitle = `${frontmatter.title} - るちーかの長いノート`;
 ---
 
 <Layout title={frontmatter.title} description={frontmatter.description} type="article" noindex={frontmatter.visibility !== 'public'}>
-    <Content>
+    <Content class="lu-container--wide">
         <article class="blog">
             <header class="hero">
                 <h1>{frontmatter.title}</h1>
@@ -25,10 +25,14 @@ const shareTitle = `${frontmatter.title} - るちーかの長いノート`;
                 </aside>
                 <BlogTags tags={frontmatter.tags} link />
             </header>
-            <TableOfContents headings={headings} />
-            <article class="lu-card lu-card--article lu-prose">
+            <article class="body lu-card lu-card--article lu-prose">
                 <slot />
             </article>
+            <aside class="sidebar">
+                <div class="sidebar-inner">
+                    <TableOfContents headings={headings} />
+                </div>
+            </aside>
             <footer class="article-footer">
                 <SnsShare title={shareTitle} />
                 <a class="lu-button" href="/blog">← ブログ一覧に戻る</a>
@@ -56,6 +60,37 @@ const shareTitle = `${frontmatter.title} - るちーかの長いノート`;
         .article-footer {
             margin-top: var(--space-12);
             text-align: center;
+        }
+
+        // スマホ用のデザインは未定のため、サイドバーはタブレット以上でのみ表示する
+        .sidebar {
+            display: none;
+        }
+
+        @media (min-width: 768px) {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 250px;
+            grid-template-areas:
+                "hero   ."
+                "body   sidebar"
+                "footer .";
+            column-gap: var(--space-6);
+
+            header.hero { grid-area: hero; }
+            .body { grid-area: body; }
+            .article-footer { grid-area: footer; }
+
+            .sidebar {
+                display: block;
+                grid-area: sidebar;
+            }
+
+            .sidebar-inner {
+                position: sticky;
+                top: calc(var(--size-navbar) + var(--space-4));
+                max-height: calc(100dvh - var(--size-navbar) - var(--space-8));
+                overflow-y: auto;
+            }
         }
     }
 </style>

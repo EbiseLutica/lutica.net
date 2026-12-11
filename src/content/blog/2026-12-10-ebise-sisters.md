@@ -3,7 +3,11 @@ title: うちの子と話せるMisskey bot「海老瀬姉妹」の開発裏話
 description: うちの子「香織」「詩織」が独り言をつぶやく、話しかけることもできる、そんなbotの開発裏話。
 date: 2026-12-10
 visibility: public
-tags: []
+tags:
+  - アドベントカレンダー
+  - 自創作
+  - 技術
+  - シュリンピア
 ---
 
 この記事は、[シュリンピア Advent Calendar 2026](https://adventar.org/calendars/13490) の10日目の記事です。
